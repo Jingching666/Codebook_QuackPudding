@@ -1,32 +1,51 @@
-#include<iostream>
-#include<vector>
-#include<climits>
-#include<algorithm>
-using namespace std;
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <queue>
+#include <tuple>
 
-long long n,m,q,a,b,c;
-vector<vector<int>> adj;
-vector<vector<long long>> A;
-int main(){
+using namespace std;
+using ll = long long;
+
+int main(void) {
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+
+    int n, m, q;
     cin >> n >> m >> q;
-    A = vector<vector<long long>>(n+1,vector<long long>(n+1,1e12));
-    for(int i=1;i<=n;i++) A[i][i] = 0;
-    for(int i=0;i<m;i++){
-        cin >> a >> b >> c;
-        A[a][b] = min(A[a][b], c);
-        A[b][a] = min(A[b][a], c);
+    vector<vector<ll>> dist(n + 1, vector<ll>(n + 1, 4e18));
+
+    for (int i = 1; i <= n; i++) {
+        dist[i][i] = 0;
     }
 
-    for(int k=1;k<=n;k++){
-        for(int i=1;i<=n;i++){
-            for(int j=1;j<=n;j++){
-                if(A[i][j] > A[i][k] + A[k][j]) A[i][j] = A[i][k] + A[k][j];
+    for (int i = 0; i < m; i++) {
+        int a, b;
+        ll c;
+        cin >> a >> b >> c;
+        dist[a][b] = dist[b][a] = min(dist[a][b], c);
+    }
+
+    for (int k = 1; k <= n; k++) {
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (dist[i][k] + dist[k][j] < dist[i][j]) {
+                    dist[i][j] = dist[i][k] + dist[k][j];
+                }
             }
         }
     }
-    while(q--){
+
+    for (int i = 0; i < q; i++) {
+        int a, b;
         cin >> a >> b;
-        if(A[a][b] == 1e12) A[a][b] = -1;
-        cout << A[a][b] << endl;
+        if (dist[a][b] == 4e18) {
+            cout << -1 << '\n';
+        } else {
+            cout << dist[a][b] << '\n';
+        }
     }
+
+    return 0;
 }

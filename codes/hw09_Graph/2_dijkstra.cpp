@@ -1,41 +1,50 @@
-#include<iostream>
-#include<vector>
-#include<queue>
-#define ll long long
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <queue>
+#include <tuple>
 
 using namespace std;
+using ll = long long;
 
-ll n,m,a,b,c;
-vector<ll> ans;
+int main(void) {
+    ios::sync_with_stdio(0);
+    cin.tie(0);
 
-vector<vector<pair<int,int>>> adj;
-vector<ll> dijkstra(){
-    using Qpair = pair<ll, int>;
-    vector<ll> d(n+1, 1e18);
-    priority_queue<Qpair, vector<Qpair>, greater<Qpair>> pq;
-    d[1] = 0;
-    pq.emplace(0,1);
-    while(!pq.empty()){
-        auto [u_dis, u] = pq.top();
+    int n, m;
+    cin >> n >> m;
+    vector<vector<pair<int, int>>> adj(n + 1);
+
+    for (int i = 0; i < m; i++) {
+        int a, b, c;
+        cin >> a >> b >> c;
+        adj[a].emplace_back(b, c);
+    }
+
+    vector<ll> dist(n + 1, 4e18);
+    using P = pair<ll, int>;
+    priority_queue<P, vector<P>, greater<>> pq;
+    pq.emplace(0, 1);
+    dist[1] = 0;
+
+    while (!pq.empty()) {
+        auto [d, cur] = pq.top();
         pq.pop();
-        if(u_dis > d[u]) continue;
-        for(auto [v, cost] : adj[u]){
-            if(d[v] > d[u] + cost){
-                d[v] = d[u] + cost;
-                pq.emplace(d[v],v);
+        if (dist[cur] < d) continue;
+
+        for (auto [nbr, w] : adj[cur]) {
+            if (d + w < dist[nbr]) {
+                pq.emplace(d + w, nbr);
+                dist[nbr] = d + w;
             }
         }
     }
-    return d;
-}
-// find 1 to any point min dis
-int main(){
-    cin >> n >> m;
-    adj.resize(n+1);
-    for(int i=0;i<m;i++){
-        cin >> a >> b >> c;
-        adj[a].push_back({b,c});
+
+    for (int i = 1; i <= n; i++) {
+        cout << dist[i] << ' ';
     }
-    ans = dijkstra();
-    for(int i=1;i<=n;i++) cout << ans[i] << " \n"[i==n];
+    cout << '\n';
+
+    return 0;
 }

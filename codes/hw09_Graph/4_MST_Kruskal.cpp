@@ -1,66 +1,70 @@
-#include<iostream>
-#include<vector>
-#include<queue>
-#include<algorithm>
-#define ll long long
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <queue>
+#include <tuple>
 
 using namespace std;
+using ll = long long;
 
-struct DS{
-    vector<ll> p;
-    int n;
-    DS(int n){
-        p.resize(n+1);
-        for(int i=0;i<=n;i++) p[i] = i;
+struct DSU{
+    vector<int> parent;
+    vector<int> sizes;
+    DSU(int n) : parent(n), sizes(n, 1) {
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+        }
     }
-    int get_root(int a){
-        if(p[a] == a) return a;
-        int root = get_root(p[a]);
-        p[a] = root;
-        return root;
-    }
-    bool same(int a,int b){
-        return get_root(a) == get_root(b);
-    }
-    void Union(int a,int b){
-        p[get_root(a)] = get_root(b);
-    }
-};
 
-struct Edge{
-    int u,v;
-    ll cost;
-    bool operator<(const Edge& other) const{
-        return cost < other.cost;
+    int find(int x) {
+        if (parent[x] == x) return x;
+        return parent[x] = find(parent[x]);
+    }
+
+    bool unite(int x, int y) {
+        x = find(x);
+        y = find(y);
+        if (x == y) return false;
+
+        if (sizes[x] < sizes[y]) swap(x, y);
+        parent[y] = x;
+        sizes[x] += sizes[y];
+        return true;
     }
 };
 
-ll n,m,a,b,c,ans;
+int main(void) {
+    ios::sync_with_stdio(0);
+    cin.tie(0);
 
-vector<Edge> E;
-
-void MST(){
-    sort(E.begin(),E.end());
-    DS s(n);
-    int cnt = 0;
-
-    for(auto &e : E){
-        if(s.same(e.u,e.v)) continue;
-        s.Union(e.u, e.v);
-        ans += e.cost;
-        if(++cnt == n-1) return;
-    }
-    ans = -1;
-    cout << "IMPOSSIBLE";
-}
-
-int main(){
+    int n, m;
     cin >> n >> m;
-    E.resize(m);
-    for(int i=0;i<m;i++){
-        cin >> E[i].u >> E[i].v >> E[i].cost;
-    }
-    MST();
-    if(ans != -1) cout << ans << "\n";
-}
+    vector<tuple<int, int, int>> edges;
 
+    for (int i = 0; i < m; i++) {
+        int a, b, c;
+        cin >> a >> b >> c;
+        edges.emplace_back(c, a, b);
+    }
+    sort(edges.begin(), edges.end());
+
+    DSU dsu(n + 1);
+    int cnt = 0;
+    ll answer = 0;
+
+    for (auto [w, x, y] : edges) {
+        if (dsu.unite(x, y)) {
+            cnt++;
+            answer += w;
+        }
+    }
+
+    if (cnt == n - 1) {
+        cout << answer << '\n';
+    } else {
+        cout << "IMPOSSIBLE\n";
+    }
+
+    return 0;
+}

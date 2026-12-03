@@ -1,40 +1,60 @@
-#include<iostream>
-#include<vector>
-#include<queue>
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <queue>
+#include <tuple>
 
 using namespace std;
+using ll = long long;
 
-int n,m,a,b;
-vector<vector<int>> adj;
-vector<int> in;
-vector<int> ans;
+int main(void) {
+    ios::sync_with_stdio(0);
+    cin.tie(0);
 
-int main(){
+    int n, m;
     cin >> n >> m;
-    in.resize(n+1);
-    adj.resize(n+1);
-    for(int i=0;i<m;i++){
+    vector<vector<int>> adj(n + 1);
+    vector<int> indeg(n + 1);
+
+    for (int i = 0; i < m; i++) {
+        int a, b;
         cin >> a >> b;
+
         adj[a].push_back(b);
-        in[b]++;
-    }
-    queue<int> q;
-    // in degree = 0的開始
-    for(int i=1;i<=n;i++){
-        if(in[i]==0) q.emplace(i);
+        indeg[b]++;
     }
 
-    while(!q.empty()){
-        int now = q.front();
-        q.pop();
-        ans.push_back(now);
-        for(auto &v : adj[now]){ // 拔點
-            in[v]--;
-            if(in[v] == 0) q.emplace(v);
+    vector<int> answer;
+    queue<int> q;
+
+    for (int i = 1; i <= n; i++) {
+        if (indeg[i] == 0) {
+            q.push(i);
         }
     }
-    if(ans.size() == n){
-        for(int i=0;i<ans.size();i++) cout << ans[i] << " \n"[i==n];
+
+    while (!q.empty()) {
+        int cur = q.front();
+        q.pop();
+        answer.push_back(cur);
+
+        for (auto nbr : adj[cur]) {
+            indeg[nbr]--;
+            if (indeg[nbr] == 0) {
+                q.push(nbr);
+            }
+        }
     }
-    else cout << "IMPOSSIBLE\n";
+
+    if ((int)answer.size() == n) {
+        for (auto ans : answer) {
+            cout << ans << ' ';
+        }
+        cout << '\n';
+    } else {
+        cout << "IMPOSSIBLE\n";
+    }
+
+    return 0;
 }
