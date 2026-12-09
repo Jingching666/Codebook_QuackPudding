@@ -1,38 +1,30 @@
-#include <iostream>
 #include <vector>
 
 using namespace std;
 using ll = long long;
 
-int main(void) {
-    ios::sync_with_stdio(0);
-    cin.tie(0);
+struct BinaryLifting {
+    int n;
+    int lg;
+    vector<vector<int>> t;
 
-    int n, q;
-    cin >> n >> q;
+    // nxt[v]: where v goes in one step. Handles k < 2^lg
+    BinaryLifting(const vector<int>& nxt, int lg = 32) : n((int)nxt.size()), lg(lg), t(lg, vector<int>(n)) {
+        t[0] = nxt;
 
-    vector<vector<int>> t(32, vector<int>(n + 1));
-    for (int i = 1; i <= n; i++) {
-        cin >> t[0][i];
-    }
-
-    for (int j = 1; j < 32; j++) {
-        for (int i = 1; i <= n; i++) {
-            t[j][i] = t[j - 1][t[j - 1][i]];
+        for (int j = 1; j < lg; j++) {
+            for (int i = 0; i < n; i++) {
+                t[j][i] = t[j - 1][t[j - 1][i]];
+            }
         }
     }
 
-    for (int i = 0; i < q; i++) {
-        int x, k;
-        cin >> x >> k;
-
-        for (int j = 0; j < 32; j++) {
+    int jump(int x, ll k) {
+        for (int j = 0; j < lg; j++) {
             if ((k >> j) & 1) {
                 x = t[j][x];
             }
         }
-        cout << x << '\n';
+        return x;
     }
-
-    return 0;
-}
+};
