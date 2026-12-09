@@ -1,6 +1,22 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+// NTT: Number Theoretic Transform
+// Time: O(N log N)
+// N = next power of 2 >= a.size()+b.size()-1
+// MOD = 998244353, ROOT = 3
+// N <= 2^23
+//
+// c = convolution(a,b)
+// c[k] = sum(a[i]*b[j]), where i+j=k
+// 所有結果皆對 MOD 取模
+//
+// 用途：
+// 1. 多項式乘法
+// 2. 統計兩數和的出現次數
+// 3. 字串匹配
+// 4. 大數乘法
+
 using int64 = long long;
 
 constexpr int MOD = 998244353;

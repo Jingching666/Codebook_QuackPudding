@@ -99,7 +99,7 @@ long long area2(const vector<PT>& polygon) {
     // 兩倍面積
     return abs(ans);
 }
-
+// 算 b
 long long boundaryPoints(const vector<PT>& polygon) {
     int n = polygon.size();
     long long b = 0;
@@ -115,7 +115,7 @@ long long boundaryPoints(const vector<PT>& polygon) {
 
     return b;
 }
-
+// 算 i
 long long interiorPoints(const vector<PT>& polygon) {
     long long A2 = area2(polygon);
     long long b = boundaryPoints(polygon);
@@ -144,25 +144,51 @@ int pointInPolygon(const vector<PT> &Polygon, const PT &p) {
     return ans;
 }
 
-// 點是否在凸包內，是的話回傳 1、在邊上回傳 -1、否則回傳 0
-// (原檔這段無法編譯 : point<T>、函式尾端的 const、p[0] 都有問題,所以先用 #if 0 關掉,內容沒改)
-#if 0
-int point_in_convex(const vector<PT> &ConvexHull, const point<T> &p) const {
-    int l = 1, r = (int)ConvexHull.size() - 2;
-    while (l <= r) {
-        int m = (l + r) / 2;
-        auto a1 = (ConvexHull[m] - ConvexHull[0]).cross(p - ConvexHull[0]);
-        auto a2 = (ConvexHull[m + 1] - p[0]).cross(p - ConvexHull[0]);
-        if (a1 >= 0 && a2 <= 0) {
-          auto res = (ConvexHull[m + 1] - ConvexHull[m]).cross(p - ConvexHull[m]);
-          return res > 0 ? 1 : (res >= 0 ? -1 : 0);
-        }
-        if (a1 < 0) r = m - 1;
-        else l = m + 1;
+// 點是否在凸包內 O(log n)
+// 1: 內部, -1: 邊界, 0: 外部
+// 凸包必須為逆時針(CCW)，不含重複點及邊上中間共線點
+int point_in_convex(const vector<PT> &ConvexHull, const PT &p) {
+    int n = ConvexHull.size();
+
+    if(n == 0) return 0;
+    if(n == 1)
+        return pointOnSegment(ConvexHull[0], ConvexHull[0], p) ? -1 : 0;
+    if(n == 2)
+        return pointOnSegment(ConvexHull[0], ConvexHull[1], p) ? -1 : 0;
+
+    PT o = ConvexHull[0];
+
+    // 判斷是否超出左右兩側
+    auto a1 = (ConvexHull[1] - o).cross(p - o);
+    auto a2 = (ConvexHull[n-1] - o).cross(p - o);
+
+    if(a1 < 0 || a2 > 0) return 0;
+
+    // 特別處理凸包第一條邊及最後一條邊
+    if(a1 == 0)
+        return pointOnSegment(o, ConvexHull[1], p) ? -1 : 0;
+    if(a2 == 0)
+        return pointOnSegment(o, ConvexHull[n-1], p) ? -1 : 0;
+
+    // 二分搜尋所在的三角形
+    int l = 1, r = n-1;
+    while(r-l > 1){
+        int m = (l+r)/2;
+
+        if((ConvexHull[m]-o).cross(p-o) >= 0)
+            l = m;
+        else
+            r = m;
     }
+
+    // 判斷是否超出三角形的外側邊
+    auto res = (ConvexHull[r]-ConvexHull[l])
+                .cross(p-ConvexHull[l]);
+
+    if(res > 0) return 1;
+    if(res == 0) return -1;
     return 0;
 }
-#endif
 
 // ===== 線段 / 直線 =====
 // 判斷 p1p2 , p3p4是否相交
