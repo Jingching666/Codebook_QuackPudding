@@ -1,40 +1,51 @@
-#include<iostream>
-#include<vector>
-#include<set>
-#include<map>
-#include<algorithm>
-
+#include <chrono>
+#include <cstdint>
+#include <iostream>
+#include <unordered_map>
+#include <utility>
+#include <vector>
 using namespace std;
-// two pointers
-int n,target;
-vector<pair<int,int>> a;
 
-int main(){
-    cin >> n >> target;
-    a.resize(n+1);
-    for(int i=1;i<=n;i++) {
-        cin >> a[i].first;
-        a[i].second = i;
+struct SplitMix64 {
+    size_t operator()(uint64_t x) const {
+        static const uint64_t fixed_random =
+            chrono::steady_clock::now().time_since_epoch().count();
+        x += fixed_random + 0x9e3779b97f4a7c15ULL;
+        x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+        x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+        return x ^ (x >> 31);
     }
-    sort(a.begin(),a.end());
+};
 
-    int l=1,r=n;
-    long long sum = 0;
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
 
-    for(l = 1; l + 3 <= n; l++){
-        for(r=n; r - l >= 3 ; r--){
-            sum = a[l].first + a[r].first;
-            int L = l+1, R = r-1;
-            while(L != R){
-                long long t = sum + a[L].first + a[R].first;
-                if(t == target){
-                    cout << a[l].second << " " << a[L].second << " " << a[R].second << " " << a[r].second << "\n";
-                    return 0;
-                }
-                if(t > target) R--;
-                else L++;
+    int n;
+    long long target;
+    cin >> n >> target;
+
+    vector<long long> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+
+    unordered_map<long long, pair<int, int>, SplitMix64> seen;
+    seen.max_load_factor(0.5f);
+    seen.reserve(static_cast<size_t>(n) * n / 2 + 16);
+
+    for (int j = 0; j < n; j++) {
+        for (int k = j + 1; k < n; k++) {
+            auto it = seen.find(target - a[j] - a[k]);
+            if (it != seen.end()) {
+                auto [p, q] = it->second;
+                cout << p + 1 << ' ' << q + 1 << ' '
+                     << j + 1 << ' ' << k + 1 << '\n';
+                return 0;
             }
         }
+        for (int i = 0; i < j; i++) {
+            seen.emplace(a[i] + a[j], make_pair(i, j));
+        }
     }
+
     cout << "IMPOSSIBLE\n";
 }

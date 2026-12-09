@@ -1,43 +1,42 @@
-#include<iostream>
-#include<vector>
-#include<queue>
-#include<bitset>
+// DAG Reachability (Bitset DP)
+// adj: 原本的有向圖，1-indexed
+// ans[u][v]: u 是否可以到達 v（包含自己）
+// Time: O(n + m + m * MAXN / 64)
+// Space: O(n * MAXN / 64 + n + m) words
 
-using namespace std;
+const int MAXN = 50003;
+vector<bitset<MAXN>> ans;
 
-int n,m,a,b;
-vector<int> out;
-vector<bitset<50003>> ans;
-vector<vector<int>> radj;
-// A DAG(���V�L����)
-// Reachable nodes
-int main(){
-    ios_base::sync_with_stdio(0);
-    cin.tie(0);
-    cin >> n >> m;
-    out.resize(n+1);
-    radj.resize(n+1);
-    ans.resize(n+1,0);
-    for(int i=0;i<m;i++){
-        cin >> a >> b;
-        radj[b].push_back(a);
-        out[a]++;
-    }
-    queue<int> q;
-    for(int i=1;i<=n;i++) {
-        ans[i].set(i);
-        if(out[i] == 0) {
-            q.push(i);
+void reachability(int n, const vector<vector<int>> &adj){
+    vector<int> out(n+1);
+    vector<vector<int>> radj(n+1);
+    ans.assign(n+1, 0);
+
+    // 建立反向圖，計算出度
+    for(int u=1;u<=n;u++){
+        for(int v : adj[u]){
+            radj[v].push_back(u);
+            out[u]++;
         }
     }
+
+    queue<int> q;
+    for(int i=1;i<=n;i++){
+        ans[i].set(i);
+        if(out[i] == 0) q.push(i);
+    }
+
+    // 反向拓樸排序
     while(!q.empty()){
         int now = q.front();
         q.pop();
-        for(auto v : radj[now]){
-            out[v]--;
-            if(out[v] == 0) q.push(v);
+
+        for(int v : radj[now]){
             ans[v] |= ans[now];
+
+            if(--out[v] == 0)
+                q.push(v);
         }
     }
-    for(int i=1;i<=n;i++) cout << ans[i].count()<< " ";
+    // ans[u].count() 能到幾個
 }

@@ -20,6 +20,17 @@ struct DS{
     void uni(int a,int b){parent[get_root(a)] = get_root(b);}
 };
 
+/*
+void Union(int a, int b) {
+int pa = find_root(a), pb = find_root(b);
+if (rank[pa] > rank[pb])
+swap(pa, pb);
+parent[pa] = pb;
+if (rank[pa] == rank[pb])
+++rank[pb];
+}
+*/
+
 int main(){
     cin >> n >> q;
     DS S(n);

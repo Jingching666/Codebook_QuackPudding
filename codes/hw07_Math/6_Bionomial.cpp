@@ -13,7 +13,7 @@ ll fast_pow(ll a,ll p,ll mod){
     }
     return ret;
 }
-// º“§œ§∏Ø¿
+
 pair<ll,ll> extgcd(ll a, ll b){
     if(b == 0) return{1,0};
     auto [xp, yp] = extgcd(b, a%b);
@@ -39,10 +39,9 @@ int main(){
     for(int i=1e6 - 1; i>=1;i--){
         wow_inv[i] = (wow_inv[i+1] * (i+1))%mod;
     }
-    //cout << "3 : "<< wow_inv[2] << endl;
     while(n--){
         ll a,b;
-        cin >> a >> b; // C a®˙b
+        cin >> a >> b; // C aÂèñb
         ll ppp = ((wow[a] * wow_inv[b]%mod * wow_inv[a-b]%mod)%mod+mod)%mod;
         cout << ppp << endl;
     }

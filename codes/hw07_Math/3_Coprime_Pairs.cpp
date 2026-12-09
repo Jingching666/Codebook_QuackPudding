@@ -1,35 +1,47 @@
-#include<iostream>
-#include<vector>
-// n �ӼƦr���A���X�郎��
+#include <iostream>
+#include <vector>
 using namespace std;
-const long long mod = 1e9 + 7;
-long long n,ans;
+using ll = long long;
 
-vector<int> a;
-vector<int> cnt(1234567);
-vector<long long> all(1234567);
-vector<long long> t(1234567);
+// 計算 gcd(a[i], a[j]) = k 的數對數量 (i < j)
+// a[i] 必須是正整數
+// M = max(a[i])
+// Time: O(n + M log M), Space: O(M)
+
 int main(){
     ios_base::sync_with_stdio(0);
     cin.tie(0);
+
+    int n, M = 0;
     cin >> n;
-    a.resize(n);
-    int M = 0;
+
+    vector<int> a(n);
     for(int i=0;i<n;i++){
         cin >> a[i];
-        cnt[a[i]]++;
-        if(M < a[i]) M = a[i];
+        M = max(M, a[i]);
     }
+
+    vector<int> cnt(M+1);
+    vector<ll> all(M+1), t(M+1);
+
+    for(int x : a) cnt[x]++;
+
+    // all[i]: 能被 i 整除的數字個數
     for(int i=1;i<=M;i++){
-        for(int j=1;j*i <= M ; j++){
-            all[i] += cnt[i*j]; // ���]�� i ���Ӽ�
+        for(int j=i;j<=M;j+=i){
+            all[i] += cnt[j];
         }
     }
+
+    // t[i]: gcd 恰好等於 i 的數對數量
     for(int i=M;i>=1;i--){
-        t[i] = all[i] * (all[i] - 1) / 2; // �̤j���]�Ƭ� i ���զX
-        for(int j=2;j*i <= M ; j++){
-            t[i] -= t[j*i];
+        t[i] = all[i] * (all[i]-1) / 2;
+
+        // 扣除 gcd 為 i 的其他倍數的數對
+        for(int j=2*i;j<=M;j+=i){
+            t[i] -= t[j];
         }
     }
-    cout << t[1];
+
+    cout << t[1]; // 互質數對的數量
 }
