@@ -49,9 +49,7 @@ struct SEG{
         modify(p,m+1,r,id*2+1);
         pull(id);
     }
-    Item query(int target, int l, int r, int id=1){
 
-    }
 };
 int N,M,idx,b;
 
