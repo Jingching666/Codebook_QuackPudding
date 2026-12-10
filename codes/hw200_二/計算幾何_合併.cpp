@@ -144,6 +144,18 @@ int pointInPolygon(const vector<PT> &Polygon, const PT &p) {
     return ans;
 }
 
+// 點 p 到直線 ab 的距離，a != b
+double pointLineDist(PT p, PT a, PT b){
+    return abs((b-a).cross(p-a))/dist(a,b);
+}
+
+// 點 p 到線段 ab 的距離
+double pointSegDist(PT p, PT a, PT b){
+    if((p-a).dot(b-a) <= 0) return dist(p,a);
+    if((p-b).dot(a-b) <= 0) return dist(p,b);
+    return pointLineDist(p,a,b);
+}
+
 // 點是否在凸包內 O(log n)
 // 1: 內部, -1: 邊界, 0: 外部
 // 凸包必須為逆時針(CCW)，不含重複點及邊上中間共線點
